@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#0d0b09"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <title>Clayton — Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black:      #0d0b09;
+      --dark:       #161210;
+      --brown:      #2a1e12;
+      --gold:       #c8922a;
+      --gold-light: #e8b860;
+      --gold-dim:   rgba(200,146,42,.15);
+      --cream:      #f5efe6;
+      --white:      #fdfaf6;
+      --glass:      rgba(22,18,16,.88);
+      --safe-b:     env(safe-area-inset-bottom, 0px);
+      --nav-h:      68px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--black); color: var(--cream);
+      font-family: 'Barlow', sans-serif; font-weight: 300;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-h) + var(--safe-b));
+    }
+
+    /* ────── TOP BAR ────── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 60px; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(13,11,9,.97), transparent);
+      backdrop-filter: blur(12px);
+      transition: background .3s;
+    }
+    .topbar.solid { background: rgba(13,11,9,.97); }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 900; letter-spacing: 3px;
+      color: var(--gold); text-decoration: none;
+    }
+    .logo span { color: var(--cream); font-style: italic; font-weight: 400; }
+
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-badge {
+      background: var(--gold); color: var(--black);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      font-weight: 700; padding: 6px 14px; text-decoration: none;
+    }
+    .topbar-call {
+      width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; text-decoration: none; border-radius: 50%;
+    }
+
+    /* ────── BOTTOM NAV ────── */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+      height: calc(var(--nav-h) + var(--safe-b));
+      padding-bottom: var(--safe-b);
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-top: 1px solid rgba(255,255,255,.07);
+      display: flex; align-items: flex-start; padding-top: 10px;
+    }
+    .bnav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      text-decoration: none; padding: 4px 0;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: rgba(255,255,255,.4);
+      transition: color .2s;
+      position: relative;
+    }
+    .bnav-item.active { color: var(--gold); }
+    .bnav-item .icon { font-size: 20px; line-height: 1; }
+    .bnav-item.active::before {
+      content: '';
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      width: 24px; height: 2px; background: var(--gold);
+    }
+
+    /* ────── HERO ────── */
+    #home {
+      position: relative; height: 100svh; min-height: 600px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to top, rgba(13,11,9,1) 0%, rgba(13,11,9,.5) 50%, rgba(13,11,9,.2) 100%),
+        url('https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=900&q=90') center/cover no-repeat;
+      animation: zoomIn 10s ease-out forwards;
+    }
+    @keyframes zoomIn { from{transform:scale(1.08)} to{transform:scale(1)} }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 24px 36px;
+      animation: slideUp .8s .2s ease both;
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(30px) }
+      to   { opacity:1; transform:translateY(0) }
+    }
+    .hero-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 14px;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 52px; line-height: .95; font-weight: 900; color: var(--white);
+    }
+    .hero-title em { color: var(--gold); font-style: italic; display: block; }
+    .hero-sub {
+      margin: 16px 0 28px; font-size: 15px; line-height: 1.7; opacity: .72;
+    }
+    .hero-btns { display: flex; flex-direction: column; gap: 12px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px 24px; text-decoration: none; border: none;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700;
+      transition: opacity .2s, transform .15s;
+      active-scale: .97;
+    }
+    .btn:active { transform: scale(.97); opacity: .85; }
+    .btn-gold { background: var(--gold); color: var(--black); }
+    .btn-outline { background: transparent; color: var(--cream); border: 1px solid rgba(255,255,255,.3); }
+
+    .hero-chips {
+      display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .chip {
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+      padding: 6px 14px; border-radius: 100px;
+      font-size: 12px; letter-spacing: 1px;
+    }
+    .chip-gold { background: rgba(200,146,42,.18); border-color: rgba(200,146,42,.3); color: var(--gold-light); }
+
+    /* ────── SCROLL INDICATOR ────── */
+    .scroll-hint {
+      position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: .4; animation: fadeIn 1s 1.5s ease both;
+    }
+    @keyframes fadeIn { from{opacity:0}to{opacity:.4} }
+    .scroll-hint span { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; font-family: 'Barlow Condensed', sans-serif; }
+    .scroll-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+      animation: bounce 1.4s infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:translateY(0)}50%{transform:translateY(8px)} }
+
+    /* ────── MARQUEE ────── */
+    .band { background: var(--gold); padding: 14px 0; overflow: hidden; white-space: nowrap; }
+    .band-track { display: inline-flex; gap: 48px; animation: marquee 18s linear infinite; }
+    @keyframes marquee { from{transform:translateX(0)}to{transform:translateX(-50%)} }
+    .band-item {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--black); font-weight: 700;
+    }
+
+    /* ────── PAGES ────── */
+    .page { padding-top: 60px; }
+
+    /* ────── SECTION HEADER ────── */
+    .sec-head { padding: 40px 24px 28px; }
+    .sec-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: 5px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 10px;
+    }
+    .sec-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px; font-weight: 900; line-height: 1.05;
+    }
+    .sec-title em { color: var(--gold); font-style: italic; }
+    .sec-sub { font-size: 14px; opacity: .65; line-height: 1.7; margin-top: 10px; }
+
+    /* ────── ABOUT ────── */
+    #about { background: var(--dark); }
+    .about-hero-img {
+      width: 100%; height: 260px; object-fit: cover; display: block;
+    }
+    .about-body { padding: 0 24px 40px; }
+    .about-body p { font-size: 15px; line-height: 1.85; opacity: .78; margin-bottom: 18px; }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+      margin: 28px 0;
+    }
+    .stat-box {
+      background: rgba(200,146,42,.1); border: 1px solid rgba(200,146,42,.2);
+      padding: 20px 10px; text-align: center;
+    }
+    .stat-n {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 900; color: var(--gold); line-height: 1;
+    }
+    .stat-l {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      opacity: .6; margin-top: 6px;
+    }
+
+    /* ────── MENU ────── */
+    #menu { background: var(--black); }
+    .menu-tabs-wrap {
+      padding: 0 24px 8px;
+      display: flex; gap: 8px; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .menu-tabs-wrap::-webkit-scrollbar { display: none; }
+    .tab {
+      flex-shrink: 0; padding: 10px 22px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+      color: var(--cream); border-radius: 100px;
+      transition: background .2s, border-color .2s, color .2s;
+    }
+    .tab.active { background: var(--gold); border-color: var(--gold); color: var(--black); }
+
+    .menu-list { padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 2px; }
+    .menu-item {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--dark); padding: 14px;
+      border-left: 3px solid transparent;
+      transition: border-color .2s;
+    }
+    .menu-item.featured { border-left-color: var(--gold); }
+    .menu-item-img {
+      width: 80px; height: 80px; object-fit: cover; flex-shrink: 0;
+    }
+    .menu-item-body { flex: 1; min-width: 0; }
+    .menu-item-cat {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 4px;
+    }
+    .menu-item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px; font-weight: 700; line-height: 1.2;
+    }
+    .menu-item-desc {
+      font-size: 12px; opacity: .6; margin-top: 5px; line-height: 1.5;
+    }
+    .menu-item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+    .menu-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px; font-weight: 700; color: var(--gold-light);
+    }
+    .add-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--gold); border: none; color: var(--black);
+      font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; transition: transform .15s;
+    }
+    .add-btn:active { transform: scale(.85); }
+
+    /* Cart indicator */
+    .cart-bar {
+      position: fixed; bottom: calc(var(--nav-h) + var(--safe-b) + 16px);
+      left: 20px; right: 20px; z-index: 190;
+      background: var(--gold); color: var(--black);
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+      transform: translateY(120%); transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      pointer-events: none;
+    }
+    .cart-bar.visible { transform: translateY(0); pointer-events: all; }
+    .cart-bar-left { display: flex; align-items: center; gap: 12px; }
+    .cart-count {
+      background: var(--black); color: var(--gold);
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700;
+    }
+    .cart-label { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+    .cart-total { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+
+    /* ────── DELIVERY ────── */
+    #delivery { background: var(--black); }
+    .delivery-cards { padding: 0 24px 40px; display: flex; flex-direction: column; gap: 16px; }
+
+    .dlv-card {
+      border-radius: 4px; overflow: hidden; text-decoration: none;
+      display: block; transition: transform .2s;
+    }
+    .dlv-card:active { transform: scale(.98); }
+    .dlv-card.deliveroo { background: linear-gradient(135deg, #00ccbc, #007f75); }
+    .dlv-card.ubereats  { background: linear-gradient(135deg, #06c167, #027038); }
+
+    .dlv-top {
+      padding: 28px 24px 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .dlv-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: rgba(0,0,0,.2); display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0;
+    }
+    .dlv-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 24px; letter-spacing: 2px; font-weight: 700; color: #fff; text-transform: uppercase;
+    }
+    .dlv-tagline { font-size: 13px; color: rgba(255,255,255,.75); margin-top: 3px; }
+
+    .dlv-features {
+      padding: 0 24px 20px; list-style: none;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .dlv-features li {
+      font-size: 13px; color: rgba(255,255,255,.85);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .dlv-features li::before {
+      content: '✓'; background: rgba(0,0,0,.2);
+      width: 20px; height: 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 10px; font-weight: 700; color: #fff;
+    }
+
+    .dlv-bottom {
+      padding: 18px 24px; background: rgba(0,0,0,.25);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .dlv-eta { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,.7); text-transform: uppercase; }
+    .dlv-eta strong { display: block; color: #fff; font-size: 20px; line-height: 1.1; }
+    .dlv-btn {
+      background: #fff; color: #000; padding: 12px 22px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700;
+    }
+
+    .delivery-note {
+      text-align: center; padding: 0 24px 24px;
+      font-size: 12px; opacity: .45; letter-spacing: .5px;
+    }
+
+    /* ────── GALLERY ────── */
+    #gallery { background: var(--dark); }
+    .gallery-scroll {
+      display: flex; gap: 3px; overflow-x: auto;
+      padding: 0 24px 8px; scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+    }
+    .gallery-scroll::-webkit-scrollbar { display: none; }
+    .gallery-img {
+      flex-shrink: 0; width: 72vw; max-width: 280px;
+      aspect-ratio: 3/4; object-fit: cover;
+      scroll-snap-align: start;
+      transition: filter .3s;
+    }
+    .gallery-img:first-child { width: 85vw; max-width: 340px; }
+
+    /* ────── TESTIMONIALS ────── */
+    #testimonials { background: var(--brown); }
+    .reviews-scroll {
+      display: flex; gap: 16px; padding: 0 24px 40px;
+      overflow-x: auto; scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+    }
+    .reviews-scroll::-webkit-scrollbar { display: none; }
+    .review {
+      flex-shrink: 0; width: 80vw; max-width: 300px;
+      background: rgba(0,0,0,.3); padding: 28px;
+      border-left: 3px solid var(--gold);
+      scroll-snap-align: start;
+    }
+    .review-stars { color: var(--gold); margin-bottom: 16px; font-size: 16px; }
+    .review-text { font-size: 14px; line-height: 1.75; opacity: .85; font-style: italic; margin-bottom: 20px; }
+    .review-author {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light);
+    }
+
+    /* ────── RESERVATION ────── */
+    #reservation { background: var(--black); }
+    .form-wrap { padding: 0 24px 40px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; margin-bottom: 7px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase; opacity: .55;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+      color: var(--cream); padding: 15px 16px;
+      font-family: 'Barlow', sans-serif; font-size: 15px;
+      outline: none; transition: border-color .2s; appearance: none;
+      border-radius: 0;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--gold);
+    }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .form-row2 .form-group { margin-bottom: 0; }
+
+    .contact-info-strip {
+      margin: 0 24px 32px;
+      background: var(--dark);
+      border-left: 3px solid var(--gold);
+    }
+    .cinfo-item {
+      padding: 16px 20px;
+      display: flex; align-items: center; gap: 14px;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      text-decoration: none; color: var(--cream);
+    }
+    .cinfo-item:last-child { border-bottom: none; }
+    .cinfo-icon { font-size: 20px; flex-shrink: 0; }
+    .cinfo-body {}
+    .cinfo-label { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); }
+    .cinfo-val { font-size: 14px; opacity: .8; margin-top: 3px; line-height: 1.5; }
+
+    /* ────── FOOTER ────── */
+    footer {
+      background: var(--dark); padding: 36px 24px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px; font-weight: 900; letter-spacing: 3px;
+      color: var(--gold); text-decoration: none;
+    }
+    .footer-logo span { color: var(--cream); font-style: italic; font-weight: 400; }
+    footer p { font-size: 13px; opacity: .4; margin-top: 16px; }
+    .footer-social { display: flex; justify-content: center; gap: 12px; margin: 20px 0; }
+    .social-btn {
+      width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.15);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; color: var(--cream); font-size: 14px; border-radius: 50%;
+    }
+    .footer-links { display: flex; justify-content: center; gap: 20px; margin-top: 20px; flex-wrap: wrap; }
+    .footer-links a { font-size: 12px; opacity: .4; color: var(--cream); text-decoration: none; }
+
+    /* ────── REVEAL ────── */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ────── HOURS QUICK ────── */
+    .hours-strip {
+      margin: 0 24px 24px;
+      background: var(--dark);
+    }
+    .hours-row {
+      display: flex; justify-content: space-between;
+      padding: 13px 20px; border-bottom: 1px solid rgba(255,255,255,.05);
+      font-size: 14px;
+    }
+    .hours-row:last-child { border-bottom: none; }
+    .hours-row span:last-child { color: var(--gold-light); font-size: 13px; }
+
+    /* ────── PAGE VISIBILITY ────── */
+    .page-section { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ── TOP BAR ── -->
+<header class="topbar" id="topbar">
+  <a href="#home" class="logo" onclick="showPage('home')">CLAY<span>ton</span></a>
+  <div class="topbar-right">
+    <a href="#reservation" onclick="showPage('reservation')" class="topbar-badge">Réserver</a>
+    <a href="tel:+33140001234" class="topbar-call">📞</a>
+  </div>
+</header>
+
+<!-- ══════════════════════════ HOME ══════════════════════════ -->
+<div id="page-home" class="page-section">
+  <section id="home" style="padding-top:0">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <p class="hero-tag">Restaurant gastronomique · Paris 8e</p>
+      <div class="hero-chips">
+        <span class="chip chip-gold">★ 4.9 / 5</span>
+        <span class="chip">Livraison disponible</span>
+        <span class="chip">Ouvert ce soir</span>
+      </div>
+      <h1 class="hero-title">Une cuisine<em>d'exception</em></h1>
+      <p class="hero-sub">Des saveurs authentiques, une ambiance raffinée, au cœur de Paris.</p>
+      <div class="hero-btns">
+        <a href="#menu" onclick="showPage('menu')" class="btn btn-gold">Voir le menu</a>
+        <a href="#delivery" onclick="showPage('delivery')" class="btn btn-outline">Commander en livraison</a>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <span>Défiler</span>
+      <div class="scroll-dot"></div>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="band-track">
+      <span class="band-item">Cuisine Française</span><span style="opacity:.4">◆</span>
+      <span class="band-item">Produits Frais</span><span style="opacity:.4">◆</span>
+      <span class="band-item">Chef Étoilé</span><span style="opacity:.4">◆</span>
+      <span class="band-item">Livraison 7j/7</span><span style="opacity:.4">◆</span>
+      <span class="band-item">Cuisine Française</span><span style="opacity:.4">◆</span>
+      <span class="band-item">Produits Frais</span><span style="opacity:.4">◆</span>
+      <span class="band-item">Chef Étoilé</span><span style="opacity:.4">◆</span>
+      <span class="band-item">Livraison 7j/7</span><span style="opacity:.4">◆</span>
+    </div>
+  </div>
+
+  <!-- ABOUT PREVIEW -->
+  <section id="about" style="background:var(--dark); padding-top:0">
+    <img class="about-hero-img" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=85" alt="Salle Clayton" />
+    <div class="sec-head reveal">
+      <p class="sec-label">Notre histoire</p>
+      <h2 class="sec-title">L'art de la <em>table</em></h2>
+      <p class="sec-sub">Depuis 2012, Clayton est le temple de la bistronomie parisienne. Chaque assiette est une œuvre composée avec les meilleurs produits de saison.</p>
+    </div>
+    <div class="about-body reveal">
+      <p>Notre chef travaille en direct avec les producteurs locaux pour vous offrir une cuisine sincère, généreuse et créative.</p>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-n">4.9★</div>
+          <div class="stat-l">Google</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n">12</div>
+          <div class="stat-l">ans d'expér.</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n">38</div>
+          <div class="stat-l">plats</div>
+        </div>
+      </div>
+      <a href="#menu" onclick="showPage('menu')" class="btn btn-outline" style="margin-top:8px">Explorer le menu →</a>
+    </div>
+  </section>
+
+  <!-- GALLERY PREVIEW -->
+  <section style="background:var(--black); padding:40px 0 48px">
+    <div class="sec-head reveal">
+      <p class="sec-label">Ambiance</p>
+      <h2 class="sec-title">La <em>galerie</em></h2>
+    </div>
+    <div class="gallery-scroll">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&q=80" alt="Salle" />
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80" alt="Cuisine" />
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=500&q=80" alt="Plat" />
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&q=80" alt="Food" />
+    </div>
+  </section>
+
+  <!-- REVIEWS PREVIEW -->
+  <section id="testimonials" style="padding:40px 0 48px">
+    <div class="sec-head reveal">
+      <p class="sec-label">Ce qu'ils en disent</p>
+      <h2 class="sec-title">Avis <em>clients</em></h2>
+    </div>
+    <div class="reviews-scroll">
+      <div class="review">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">« Expérience gastronomique exceptionnelle. L'entrecôte maturée est simplement divine. »</p>
+        <p class="review-author">Sophie M. — Google</p>
+      </div>
+      <div class="review">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">« Commandé sur Deliveroo, les plats sont arrivés impeccablement chauds. Rare ! »</p>
+        <p class="review-author">Thomas D. — Deliveroo</p>
+      </div>
+      <div class="review">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">« Le foie gras poêlé est un chef-d'œuvre. Ma meilleure adresse parisienne. »</p>
+        <p class="review-author">Isabelle K. — TripAdvisor</p>
+      </div>
+      <div class="review">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">« Fondant chocolat encore coulant à la livraison Uber Eats. Incroyable ! »</p>
+        <p class="review-author">Marc L. — Uber Eats</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="#home" class="footer-logo" onclick="showPage('home')">CLAY<span>ton</span></a>
+    <div class="footer-social">
+      <a href="#" class="social-btn">f</a>
+      <a href="#" class="social-btn">𝕏</a>
+      <a href="#" class="social-btn">📷</a>
+    </div>
+    <p>© 2025 Restaurant Clayton · Paris 8e</p>
+    <div class="footer-links">
+      <a href="#">Mentions légales</a>
+      <a href="#">CGU</a>
+      <a href="#">Confidentialité</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════ MENU ══════════════════════════ -->
+<div id="page-menu" class="page-section" style="display:none">
+  <section id="menu" class="page" style="background:var(--black); min-height:100vh">
+    <div class="sec-head reveal">
+      <p class="sec-label">Nos créations</p>
+      <h2 class="sec-title">Le <em>Menu</em></h2>
+    </div>
+    <div class="menu-tabs-wrap" id="menuTabs">
+      <button class="tab active" onclick="filterMenu('tous',this)">Tous</button>
+      <button class="tab" onclick="filterMenu('entrees',this)">Entrées</button>
+      <button class="tab" onclick="filterMenu('plats',this)">Plats</button>
+      <button class="tab" onclick="filterMenu('desserts',this)">Desserts</button>
+      <button class="tab" onclick="filterMenu('boissons',this)">Boissons</button>
+    </div>
+    <div class="menu-list" id="menuList">
+
+      <div class="menu-item featured" data-cat="entrees">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1572441710672-88561b098cd2?w=200&q=80" alt="Foie Gras" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Entrée · Signature</p>
+          <h3 class="menu-item-name">Foie Gras Poêlé</h3>
+          <p class="menu-item-desc">Pain brioché, chutney de figues, fleur de sel</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">24€</span>
+          <button class="add-btn" onclick="addToCart(24,'Foie Gras Poêlé')">+</button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-cat="entrees">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=200&q=80" alt="Burrata" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Entrée · Végétarien</p>
+          <h3 class="menu-item-name">Burrata Truffée</h3>
+          <p class="menu-item-desc">Tomates cerises, truffe d'été, huile d'olive</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">18€</span>
+          <button class="add-btn" onclick="addToCart(18,'Burrata Truffée')">+</button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-cat="entrees">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=200&q=80" alt="Velouté" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Entrée · Chaud</p>
+          <h3 class="menu-item-name">Velouté de Potimarron</h3>
+          <p class="menu-item-desc">Crème fraîche, noisettes torréfiées, herbes</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">14€</span>
+          <button class="add-btn" onclick="addToCart(14,'Velouté de Potimarron')">+</button>
+        </div>
+      </div>
+
+      <div class="menu-item featured" data-cat="plats">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1558030006-450675393462?w=200&q=80" alt="Entrecôte" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Plat · Best-seller</p>
+          <h3 class="menu-item-name">Entrecôte Maturée</h3>
+          <p class="menu-item-desc">60 jours, beurre maître d'hôtel, frites maison</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">38€</span>
+          <button class="add-btn" onclick="addToCart(38,'Entrecôte Maturée')">+</button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-cat="plats">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1519984388953-d2406bc725e1?w=200&q=80" alt="Sole" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Plat · Poisson</p>
+          <h3 class="menu-item-name">Sole Meunière</h3>
+          <p class="menu-item-desc">Beurre noisette, câpres, grenailles dorées</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">34€</span>
+          <button class="add-btn" onclick="addToCart(34,'Sole Meunière')">+</button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-cat="plats">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=200&q=80" alt="Volaille" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Plat · Volaille</p>
+          <h3 class="menu-item-name">Poulet de Bresse</h3>
+          <p class="menu-item-desc">Jus corsé, légumes de saison, mousseline</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">32€</span>
+          <button class="add-btn" onclick="addToCart(32,'Poulet de Bresse')">+</button>
+        </div>
+      </div>
+
+      <div class="menu-item featured" data-cat="desserts">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=200&q=80" alt="Fondant" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Dessert · Signature</p>
+          <h3 class="menu-item-name">Fondant Chocolat</h3>
+          <p class="menu-item-desc">Valrhona 70%, glace vanille Bourbon</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">12€</span>
+          <button class="add-btn" onclick="addToCart(12,'Fondant Chocolat')">+</button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-cat="desserts">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=200&q=80" alt="Tarte" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Dessert · Fruité</p>
+          <h3 class="menu-item-name">Tarte au Citron</h3>
+          <p class="menu-item-desc">Meringue italienne, sablé breton, citron Meyer</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">11€</span>
+          <button class="add-btn" onclick="addToCart(11,'Tarte au Citron')">+</button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-cat="boissons">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=200&q=80" alt="Vin" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Boisson · Vin</p>
+          <h3 class="menu-item-name">Bordeaux Rouge</h3>
+          <p class="menu-item-desc">Château Margaux 2018, tanins soyeux</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">9€</span>
+          <button class="add-btn" onclick="addToCart(9,'Bordeaux Rouge')">+</button>
+        </div>
+      </div>
+
+      <div class="menu-item" data-cat="boissons">
+        <img class="menu-item-img" src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=200&q=80" alt="Cocktail" />
+        <div class="menu-item-body">
+          <p class="menu-item-cat">Boisson · Cocktail</p>
+          <h3 class="menu-item-name">Clayton Spritz</h3>
+          <p class="menu-item-desc">Aperol, Prosecco, orange, romarin fumé</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">13€</span>
+          <button class="add-btn" onclick="addToCart(13,'Clayton Spritz')">+</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════ DELIVERY ══════════════════════════ -->
+<div id="page-delivery" class="page-section" style="display:none">
+  <section id="delivery" class="page" style="background:var(--black); min-height:100vh">
+    <div class="sec-head reveal">
+      <p class="sec-label">Commandez depuis chez vous</p>
+      <h2 class="sec-title">Livraison <em>Express</em></h2>
+      <p class="sec-sub">Disponible 7j/7 · Livré chaud en 20–35 min · Rayon 5km</p>
+    </div>
+    <div class="delivery-cards">
+
+      <a href="https://deliveroo.fr" target="_blank" class="dlv-card deliveroo reveal">
+        <div class="dlv-top">
+          <div class="dlv-icon">🦘</div>
+          <div>
+            <p class="dlv-name">Deliveroo</p>
+            <p class="dlv-tagline">Livraison rapide & fiable</p>
+          </div>
+        </div>
+        <ul class="dlv-features">
+          <li>Suivi en temps réel</li>
+          <li>Livraison vélo éco</li>
+          <li>Paiement sécurisé</li>
+          <li>Service 24h/24</li>
+        </ul>
+        <div class="dlv-bottom">
+          <div class="dlv-eta">Estimation
+            <strong>25–35 min</strong>
+          </div>
+          <span class="dlv-btn">Commander →</span>
+        </div>
+      </a>
+
+      <a href="https://www.ubereats.com" target="_blank" class="dlv-card ubereats reveal">
+        <div class="dlv-top">
+          <div class="dlv-icon">🛵</div>
+          <div>
+            <p class="dlv-name">Uber Eats</p>
+            <p class="dlv-tagline">Rapide, simple, partout</p>
+          </div>
+        </div>
+        <ul class="dlv-features">
+          <li>App Uber Eats</li>
+          <li>Ouvert jusqu'à 23h</li>
+          <li>Points Uber One</li>
+          <li>Offres exclusives</li>
+        </ul>
+        <div class="dlv-bottom">
+          <div class="dlv-eta">Estimation
+            <strong>20–30 min</strong>
+          </div>
+          <span class="dlv-btn">Commander →</span>
+        </div>
+      </a>
+
+    </div>
+    <p class="delivery-note">Minimum de commande : 15€ · Livraison dans un rayon de 5 km autour du restaurant</p>
+  </section>
+</div>
+
+<!-- ══════════════════════════ RESERVATION ══════════════════════════ -->
+<div id="page-reservation" class="page-section" style="display:none">
+  <section id="reservation" class="page" style="background:var(--black); min-height:100vh">
+    <div class="sec-head reveal">
+      <p class="sec-label">Nous rejoindre</p>
+      <h2 class="sec-title">Réserver <em>une table</em></h2>
+    </div>
+
+    <div class="contact-info-strip reveal">
+      <a href="tel:+33140001234" class="cinfo-item">
+        <span class="cinfo-icon">📞</span>
+        <div class="cinfo-body">
+          <p class="cinfo-label">Téléphone</p>
+          <p class="cinfo-val">+33 1 40 00 12 34</p>
+        </div>
+      </a>
+      <a href="https://maps.google.com/?q=42+Rue+du+Faubourg+Saint-Honoré+Paris" target="_blank" class="cinfo-item">
+        <span class="cinfo-icon">📍</span>
+        <div class="cinfo-body">
+          <p class="cinfo-label">Adresse</p>
+          <p class="cinfo-val">42 Rue du Faubourg Saint-Honoré, 75008 Paris</p>
+        </div>
+      </a>
+      <a href="mailto:contact@clayton-paris.fr" class="cinfo-item">
+        <span class="cinfo-icon">✉️</span>
+        <div class="cinfo-body">
+          <p class="cinfo-label">Email</p>
+          <p class="cinfo-val">contact@clayton-paris.fr</p>
+        </div>
+      </a>
+    </div>
+
+    <div class="hours-strip reveal">
+      <div class="hours-row"><span>Lun – Ven</span><span>12h–14h30 · 19h–23h</span></div>
+      <div class="hours-row"><span>Samedi</span><span>12h–15h · 19h–23h30</span></div>
+      <div class="hours-row"><span>Dimanche</span><span>12h–15h30</span></div>
+    </div>
+
+    <div class="form-wrap reveal">
+      <div class="form-row2">
+        <div class="form-group"><label>Prénom</label><input type="text" placeholder="Jean" /></div>
+        <div class="form-group"><label>Nom</label><input type="text" placeholder="Dupont" /></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="jean@email.fr" /></div>
+      <div class="form-group"><label>Téléphone</label><input type="tel" placeholder="+33 6 …" /></div>
+      <div class="form-row2">
+        <div class="form-group"><label>Date</label><input type="date" /></div>
+        <div class="form-group"><label>Heure</label>
+          <select>
+            <option>12h00</option><option>12h30</option><option>13h00</option>
+            <option>19h00</option><option>19h30</option><option>20h00</option>
+            <option>20h30</option><option>21h00</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Couverts</label>
+        <select>
+          <option>1 personne</option><option>2 personnes</option><option>3 personnes</option>
+          <option>4 personnes</option><option>5 personnes</option><option>6+ personnes</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message (optionnel)</label><textarea placeholder="Allergie, occasion spéciale, demande particulière…"></textarea></div>
+      <button class="btn btn-gold" style="width:100%" onclick="handleReservation()">Confirmer la réservation ✓</button>
+    </div>
+  </section>
+</div>
+
+<!-- ── CART BAR ── -->
+<div class="cart-bar" id="cartBar">
+  <div class="cart-bar-left">
+    <span class="cart-count" id="cartCount">0</span>
+    <span class="cart-label">Panier</span>
+  </div>
+  <span class="cart-total" id="cartTotal">0€</span>
+</div>
+
+<!-- ── BOTTOM NAV ── -->
+<nav class="bottom-nav">
+  <a href="#home"        class="bnav-item active" id="bnav-home"        onclick="showPage('home')">
+    <span class="icon">🏠</span><span>Accueil</span>
+  </a>
+  <a href="#menu"        class="bnav-item"        id="bnav-menu"        onclick="showPage('menu')">
+    <span class="icon">🍽️</span><span>Menu</span>
+  </a>
+  <a href="#delivery"    class="bnav-item"        id="bnav-delivery"    onclick="showPage('delivery')">
+    <span class="icon">🛵</span><span>Livraison</span>
+  </a>
+  <a href="#reservation" class="bnav-item"        id="bnav-reservation" onclick="showPage('reservation')">
+    <span class="icon">📅</span><span>Réserver</span>
+  </a>
+</nav>
+
+<script>
+  // ── PAGE ROUTER ──
+  const pages = ['home','menu','delivery','reservation'];
+
+  function showPage(name) {
+    pages.forEach(p => {
+      document.getElementById('page-' + p).style.display = p === name ? 'block' : 'none';
+      document.getElementById('bnav-' + p).classList.toggle('active', p === name);
+    });
+    window.scrollTo(0, 0);
+    // re-trigger reveals
+    setTimeout(initReveal, 100);
+  }
+
+  // Prevent default on bnav links
+  document.querySelectorAll('.bnav-item').forEach(el => {
+    el.addEventListener('click', e => e.preventDefault());
+  });
+  document.querySelectorAll('.topbar-badge').forEach(el => {
+    el.addEventListener('click', e => e.preventDefault());
+  });
+
+  // ── TOPBAR SCROLL ──
+  window.addEventListener('scroll', () => {
+    document.getElementById('topbar').classList.toggle('solid', window.scrollY > 30);
+  });
+
+  // ── SCROLL REVEAL ──
+  function initReveal() {
+    const reveals = document.querySelectorAll('.reveal:not(.visible)');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    reveals.forEach(r => obs.observe(r));
+  }
+  initReveal();
+
+  // ── MENU FILTER ──
+  function filterMenu(cat, btn) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-item').forEach(card => {
+      card.style.display = cat === 'tous' || card.dataset.cat === cat ? '' : 'none';
+    });
+  }
+
+  // ── CART ──
+  let cartCount = 0;
+  let cartTotal = 0;
+
+  function addToCart(price, name) {
+    cartCount++;
+    cartTotal += price;
+    document.getElementById('cartCount').textContent = cartCount;
+    document.getElementById('cartTotal').textContent = cartTotal + '€';
+    document.getElementById('cartBar').classList.add('visible');
+
+    // haptic feedback simulation (visual)
+    const bar = document.getElementById('cartBar');
+    bar.style.transform = 'translateY(-4px)';
+    setTimeout(() => bar.style.transform = '', 200);
+  }
+
+  // ── RESERVATION ──
+  function handleReservation() {
+    alert('✅ Réservation envoyée ! Nous vous confirmons par email sous 24h.\n\nMerci de votre confiance — à très vite au Clayton !');
+  }
+</script>
+</body>
+</html>
